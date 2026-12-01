@@ -56,6 +56,36 @@ def validate(it):
     q = it.get("quote")
     if q and len(q["text"].split()) >= 15: errs.append("quote too long")
     if "כתבה" in blob: errs.append('the word "כתבה" is not allowed')
+    # v2 fields: everything a fresh chat could get wrong is checked here, not discovered in the browser
+    if not it.get("docSummary"): errs.append("docSummary is required (Hebrew executive summary of the document)")
+    base_terms = {"dfd-entity", "dfd-process", "dfd-store", "dfd-flow", "trust-boundary", "stride", "attack-tree",
+                  "risk-matrix", "residual-risk", "scope", "main-threat", "op-ed"}
+    for f in it.get("facts", []):
+        if f.get("term") and f["term"] not in it["glossary"] and f["term"] not in base_terms:
+            errs.append(f"fact {f['k']} unknown term {f['term']}")
+    chars = {c["id"] for c in it.get("characters", [])}
+    def who(x, where):
+        if x and x not in chars: errs.append(f"{where}: unknown character {x}")
+    for i, p in enumerate(it["minute"]):
+        if isinstance(p, dict):
+            who((p.get("voice") or {}).get("who"), f"minute[{i}].voice")
+            scs = p.get("scene") or []
+            for sc in (scs if isinstance(scs, list) else [scs]):
+                if sc.get("type") not in ("route", "stats", "timeline", "versus", "chat"):
+                    errs.append(f"minute[{i}] unknown scene type {sc.get('type')}")
+                for msg in sc.get("msgs", []): who(msg.get("who"), f"minute[{i}].chat")
+    for a in it["assets"]["items"]: who(a.get("who"), f"asset {a['id']}")
+    ids = nodes | {f["id"] for f in it["dfd"]["flows"]} | {"zone:" + b["id"] for b in it["dfd"]["boundaries"]}
+    for i, st in enumerate(it["dfd"].get("steps", [])):
+        for x in st.get("add", []) + st.get("focus", []):
+            if x not in ids: errs.append(f"dfd.steps[{i}] unknown id {x}")
+    rule = it["mitigations"].get("rule")
+    if rule:
+        n = len(rule["code"].split("\n"))
+        for note in rule.get("notes", []):
+            if not 1 <= note["line"] <= n: errs.append(f"rule note line {note['line']} outside 1..{n}")
+        long = [i + 1 for i, l in enumerate(rule["code"].split("\n")) if len(l) > 66]
+        if long: errs.append(f"rule code lines too long (>66 chars, cut at 1280): {long}")
     return errs
 
 

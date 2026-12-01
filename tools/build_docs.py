@@ -179,11 +179,8 @@ def model(it, en, lang):
     # 1 executive summary
     B.append(H2(0))
     B.append(FIG("kpi", f"fig-kpi-{lang}.png"))
-    if he and it.get("docSummary"):
-        B.append(("p", R(it["docSummary"])))
-    elif he:
-        B.append(("p", "המשטר שומר על גבול אמון אחד: הגבול של המדינה המוגבלת. הבדיקות שלו סופרות חומרה ומסמכים. המודל מוצא " + str(len(T)) +
-                  " איומים בכל שש הקטגוריות של STRIDE. את מסלול ההסטה הפיזית אפשר לסגור בכמה דרכים, כי כל אות זיהוי חזק לבד (ביקורת פתע עצמאית, אימות מיקום מהשבב, ניתוח נתוני סחר) שובר אותו. מסלול ההשכרה מרחוק שונה: החומרה לא זזה, כל הספירות נשארות נכונות, ורק חובת הכרת לקוח לשוכרי כוח חישוב מטפלת בו. הצעות החוק שבדיווח מכסות הסטה, לא השכרה. הרכיב עם הכי הרבה איומים הוא לא שרת אלא ההנהלה הבכירה, שם קשר אישי עם מנהלת אצל לקוח (שנבדק עכשיו כחשד למאמץ מודיעיני) מבטל את הפרדת התפקידים."))
+    if he:
+        B.append(("p", R(it["docSummary"])))   # required by build_item.validate
     else:
         B.append(("p", en["summary"]))
     B.append(("h3", X["top"]))
@@ -421,8 +418,6 @@ def to_docx(title, sub, blocks, lang, out, item_dir):
     for b in blocks:
         kind = b[0]
         if kind in ("h2", "h3", "h4"):
-            if kind == "h2" and b[1][:2] in ("1.",):
-                pass
             para(doc, b[1], rtl, style={"h2": "Heading 2", "h3": "Heading 3", "h4": "Heading 4"}[kind], size=None)
         elif kind == "toc":
             para(doc, b[2], rtl, style="Heading 3", size=None)

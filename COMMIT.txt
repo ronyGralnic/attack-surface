@@ -15,3 +15,6 @@ feat(site): v2 "night dossier" redesign, built for one-pass learning
 - feat(og): dark case-file Open Graph cards
 - content(2026-11-14-08, 2026-11-14-44): shorter trailers, cast, scenes, DFD steps, owners' lines, rule notes, short tree labels
 - test(check): rewritten for the new interactions (261/261 per item)
+- fix(build_docs): Hebrew summary no longer falls back to item 44's hard-coded text; docSummary is now required
+- feat(build_item): validate v2 fields (characters, scene types, dfd.steps ids, fact terms, rule note lines,
+  rule line length), so a broken item fails the build instead of the browser
