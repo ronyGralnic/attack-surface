@@ -11,6 +11,10 @@
      assets.items[].who / .say                         character + line
      mitigations.rule.notes[{line,text}]               annotated detection rule
      docs[].preview                                    first-page thumbnail
+   v2.2 (2026-12): frontier[{name,source,url,what,question}]  "What's new here" HUD box after the trailer
+     scene.type cascade {stages:[{label}], note}       debris chain reaction, driven by a CSS view() timeline
+     takeaways[].title / .example                      three-part takeaway (title, two lines, real-life example)
+     Numeric inline styles go through setLen() = CSS Typed OM (attributeStyleMap + CSS.px/percent), string fallback.
    ========================================================================= */
 (function(){
   "use strict";
@@ -64,6 +68,17 @@
   var state = {node:null, on:{}};
   var listeners = [];
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* CSS Typed OM (Baseline 2026): numbers travel as typed values (CSS.px(12), CSS.percent(40)), not strings.
+     A wrong unit throws here instead of silently producing an ignored "12pxpx". Fallback: the string path. */
+  var TYPED = !!(window.CSS && CSS.px && CSS.percent && document.documentElement.attributeStyleMap);
+  var UNIT_SUFFIX = {px:"px", percent:"%", number:""};
+  function setLen(el, prop, n, unit){
+    if (!el || n == null || isNaN(n)) return;
+    if (TYPED && CSS[unit]){ try { el.attributeStyleMap.set(prop, CSS[unit](n)); return; } catch(e){} }
+    el.style.setProperty(prop, n + (UNIT_SUFFIX[unit] != null ? UNIT_SUFFIX[unit] : unit));
+  }
+  var SCROLL_TL = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"));
+  function seeded(n){ return function(){ n = (n * 16807) % 2147483647; return (n - 1) / 2147483646; }; }
   function emit(){ listeners.forEach(function(f){ f(); }); }
 
   /* ---------- helpers ---------- */
@@ -170,6 +185,29 @@
     return sec;
   }
 
+  /* ---------- "what's new here": Tech Radar items implemented in this case ---------- */
+  function frontier(){
+    var f = item.frontier; if (!f) return null;
+    var list = Array.isArray(f) ? f : [f];
+    var sec = h("section", {class:"wrap fr-box", id:"new", "aria-labelledby":"new-h"});
+    var box = h("div", {class:"fr hud rv"},
+      h("div", {class:"fr-head"}, h("span", {class:"fr-tag", dir:"ltr"}, "NEW"), h("h2", {class:"fr-t", id:"new-h"}, "מה חדש כאן"),
+        h("span", {class:"lat", dir:"ltr"}, "Tech radar · " + list.length)));
+    var g = h("div", {class:"fr-list"});
+    list.forEach(function(x){
+      g.append(h("article", {class:"fr-i"},
+        h("h3", null, rich(x.name)),
+        x.what ? h("p", {class:"fr-what"}, rich(x.what)) : null,
+        h("p", {class:"fr-q"}, h("b", null, "שאלת למידה: "), rich(x.question)),
+        h("p", {class:"fr-src"}, h("span", null, "מקור: "),
+          x.url ? h("a", {href:x.url, target:"_blank", rel:"noopener", title:x.source, dir:Desk.autoDir(x.sourceShort || x.source)}, x.sourceShort || x.source) : rich(x.sourceShort || x.source))));
+    });
+    box.append(g);
+    sec.append(box);
+    observe(box);
+    return sec;
+  }
+
   /* ---------- minute: cast + scenes ---------- */
   function scene(sc){
     if (!sc) return null;
@@ -186,11 +224,11 @@
     } else if (t === "stats"){
       var g = h("div", {class:"stats"});
       (sc.items || []).forEach(function(x){
-        var bar = x.bar != null ? h("div", {class:"bar"}, h("i", {"data-w":Math.max(2, Math.min(100, x.bar)) + "%"})) : null;
+        var bar = x.bar != null ? h("div", {class:"bar"}, h("i", {"data-w":Math.max(2, Math.min(100, x.bar))})) : null;
         g.append(h("div", {class:"stat " + (x.tone || "")}, h("div", {class:"v", dir:Desk.autoDir(x.value)}, x.value), h("div", {class:"l"}, rich(x.label)), bar));
       });
       box.append(g);
-      box._onIn = function(){ box.querySelectorAll(".bar i").forEach(function(i){ i.style.width = i.getAttribute("data-w"); }); };
+      box._onIn = function(){ box.querySelectorAll(".bar i").forEach(function(i){ setLen(i, "width", +i.getAttribute("data-w"), "percent"); }); };
     } else if (t === "timeline"){
       var tl = h("div", {class:"tline"});
       (sc.events || []).forEach(function(e){ tl.append(h("div", {class:"ev " + (e.tone || "")}, h("b", {dir:"ltr"}, e.date), rich(e.label))); });
@@ -198,6 +236,33 @@
     } else if (t === "versus"){
       function side(x){ return h("div", {class:"side " + (x.tone || "")}, h("h4", null, x.title), h("ul", null, (x.items || []).map(function(i){ return h("li", null, rich(i)); }))); }
       box.append(h("div", {class:"versus"}, side(sc.left), h("span", {class:"vs", dir:"ltr"}, "VS"), side(sc.right)));
+    } else if (t === "cascade"){
+      /* Debris chain reaction. Each stage doubles the fragments (illustration, not to scale).
+         Supported browsers drive the stages from the scroll position (view timeline on the figure);
+         others play them once on entry; reduced motion shows the final state. */
+      box.classList.add("cascade");
+      var stages = sc.stages || [], rnd = seeded(sc.seed || 11), count = 1;
+      var field = h("div", {class:"casc", role:"img", "aria-label":"המחשה: " + stages.map(function(x){ return plain(x.label); }).join(" ← ")},
+        h("i", {class:"casc-orbit"}), h("i", {class:"casc-earth"}));
+      var ol = h("ol", {class:"casc-steps"});
+      stages.forEach(function(st, si){
+        var g = h("div", {class:"casc-g"}); setLen(g, "--si", si, "number");
+        for (var k = 0; k < count; k++){
+          var a = rnd() * Math.PI * 2, r = 41 + rnd() * 7;
+          var dot = h("i", {class:"casc-d" + (si === 0 ? " hit" : "")});
+          setLen(dot, "left", Math.round((50 + r * Math.cos(a)) * 10) / 10, "percent");
+          setLen(dot, "top", Math.round((50 + r * 0.92 * Math.sin(a)) * 10) / 10, "percent");
+          g.append(dot);
+        }
+        field.append(g);
+        var li = h("li", {class:"casc-s"}, h("span", {class:"n", dir:"ltr"}, String(si + 1)), h("span", null, rich(st.label)));
+        setLen(li, "--si", si, "number");
+        ol.append(li);
+        count = si === 0 ? 3 : count * 2;
+      });
+      box.append(h("div", {class:"casc-wrap"}, field, ol));
+      if (sc.note) box.append(h("p", {class:"casc-note small muted"}, rich(sc.note)));
+      box.setAttribute("data-drive", SCROLL_TL && !reduce ? "scroll" : (reduce ? "static" : "time"));
     } else if (t === "chat"){
       var ch = h("div", {class:"chat"});
       (sc.msgs || []).forEach(function(m){
@@ -679,7 +744,7 @@
       left = Math.max(8, Math.min(left, tr.width - pw - 8));
       var top = br.bottom - tr.top + 8;
       if (top + ph > tr.height && br.top - tr.top - ph - 8 > 0) top = br.top - tr.top - ph - 8;
-      pop.style.left = left + "px"; pop.style.top = top + "px";
+      setLen(pop, "left", Math.round(left), "px"); setLen(pop, "top", Math.round(top), "px");
     }
     document.addEventListener("click", function(e){ if (pop && !pop.contains(e.target) && !(e.target.closest && e.target.closest(".dotb"))) closePop(); });
     document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePop(); });
@@ -841,7 +906,9 @@
     var sec = section("takeaways", null, "מה לקחתי מזה");
     var g = h("div", {class:"takes"});
     item.takeaways.forEach(function(t, i){
-      var el = h("div", {class:"take hud rv"}, h("span", {class:"ix", dir:"ltr"}, ("0" + (i + 1)).slice(-2)), h("div", null, h("span", {class:"kd"}, (ICON.tk[t.kind] || "•") + " " + t.kind), Desk.p(t.text)));
+      var el = h("div", {class:"take hud rv"}, h("span", {class:"ix", dir:"ltr"}, ("0" + (i + 1)).slice(-2)),
+        h("div", null, h("span", {class:"kd"}, (ICON.tk[t.kind] || "•") + " " + t.kind), t.title ? h("h3", {class:"tk-t"}, rich(t.title)) : null, Desk.p(t.text),
+          t.example ? h("p", {class:"tk-ex"}, h("b", null, "מהחיים: "), rich(t.example)) : null));
       observe(el); g.append(el);
     });
     sec._w.append(g);
@@ -873,7 +940,8 @@
     var app = document.getElementById("app");
     app.innerHTML = "";
     var parts = [h("div", {class:"classif", dir:"ltr"}, "TLP:CLEAR · ", h("b", null, "Defensive analysis only"), " · Case TM-" + item.id),
-      banner(), trailer(), minute(), bridge("dfd"), dfdSection(), bridge("assets"), assetsSection(), bridge("stride"), strideSection(),
+      h("i", {class:"case-prog", "aria-hidden":"true"}),
+      banner(), trailer(), frontier(), minute(), bridge("dfd"), dfdSection(), bridge("assets"), assetsSection(), bridge("stride"), strideSection(),
       bridge("tree"), treeSection(), bridge("risk"), riskSection(), bridge("mitigations"), mitSection(), bridge("attack"), attackSection(),
       recapSection(), bridge("takeaways"), takeawaysSection(), docsSection()];
     parts.forEach(function(p){ if (p) app.append(p); });

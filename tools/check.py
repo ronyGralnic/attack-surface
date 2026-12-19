@@ -144,6 +144,49 @@ def item_interactions(pg, tag, it):
     step(tag, "recap of seven steps", lambda: (pg.locator(".recap li").count() == 7, ""))
     step(tag, "method strips", lambda: (pg.locator(".method").count() == 7, f"{pg.locator('.method').count()}"))
 
+    # ---- v2.2: Tech Radar items in the engine ----
+    fr = it.get("frontier")
+    if fr:
+        n = len(fr) if isinstance(fr, list) else 1
+        step(tag, "what's new box (NEW)", lambda: (pg.locator(".fr-box .fr-i").count() == n and pg.locator(".fr-tag").inner_text() == "NEW",
+                                                  f"{pg.locator('.fr-box .fr-i').count()}/{n}"))
+    casc = [sc for p in it["minute"] if isinstance(p, dict) for sc in (p.get("scene") if isinstance(p.get("scene"), list) else [p.get("scene")]) if sc and sc.get("type") == "cascade"]
+    if casc:
+        def cascade():
+            exp = sum(len(sc["stages"]) for sc in casc)
+            got = pg.locator(".scene.cascade .casc-g").count()
+            info = pg.evaluate("""() => { const f = document.querySelector('.scene.cascade'), g = f.querySelector('.casc-g'), d = f.querySelector('.casc-d');
+                const typed = !!(d.attributeStyleMap && d.attributeStyleMap.get('left') && d.attributeStyleMap.get('left').unit === 'percent');
+                return {drive: f.dataset.drive, tl: getComputedStyle(g).animationTimeline, typed: typed,
+                        sup: CSS.supports('animation-timeline: view()')}; }""")
+            ok = got == exp and info["typed"] and (info["drive"] == "scroll") == info["sup"] and (info["drive"] != "scroll" or "--casc" in info["tl"])
+            return ok, f"stages {got}/{exp} drive={info['drive']} timeline={info['tl']} typedOM={info['typed']}"
+        step(tag, "cascade scene: scroll-driven + typed OM", cascade)
+    def progress():
+        tl = pg.evaluate("getComputedStyle(document.querySelector('.case-prog')).animationTimeline")
+        return "scroll" in tl, f"timeline={tl}"
+    step(tag, "case progress: scroll() timeline", progress)
+    def bars_typed():
+        if pg.locator(".stat .bar i").count() == 0: return True, "no bars"
+        pg.locator(".stat .bar i").first.scroll_into_view_if_needed(); pg.wait_for_timeout(900)   # the observer sets the width on entry
+        v = pg.evaluate("""() => { const i = document.querySelector('.stat .bar i');
+            const m = i.attributeStyleMap.get('width'); return m ? m.unit : 'string'; }""")
+        return v in ("percent", "none"), f"bar width unit={v}"
+    step(tag, "stats bars via typed OM", bars_typed)
+    if any(t.get("title") for t in it["takeaways"]):
+        step(tag, "three-part takeaways", lambda: (pg.locator(".take .tk-t").count() == len(it["takeaways"]) == pg.locator(".take .tk-ex").count(), ""))
+    def focus_ring():
+        pg.locator(".dfd-nav button").first.focus()
+        pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab")
+        r = pg.evaluate("""() => { const e = document.activeElement, cs = getComputedStyle(e);
+            const lum = c => { const v = c.match(/[\\d.]+/g).slice(0,3).map(x => { x = x/255; return x <= .03928 ? x/12.92 : Math.pow((x+.055)/1.055, 2.4); });
+                               return .2126*v[0] + .7152*v[1] + .0722*v[2]; };
+            const bg = getComputedStyle(document.documentElement).backgroundColor;
+            const a = lum(cs.outlineColor), b = lum(bg), ratio = (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+            return {w: parseFloat(cs.outlineWidth), style: cs.outlineStyle, ratio: Math.round(ratio*10)/10}; }""")
+        return r["w"] >= 2 and r["style"] != "none" and r["ratio"] >= 3, f"outline {r['w']}px {r['style']} contrast {r['ratio']}:1"
+    step(tag, "focus indicator (WCAG 3 WD 2.3.1)", focus_ring)
+
 
 def page_checks(pw, proto, path, width, theme, it):
     tag = f"[{proto} {width} {theme} {path.split('/')[-2] if 'items/' in path else path}]"

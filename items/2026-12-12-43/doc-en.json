@@ -1,0 +1,542 @@
+{
+ "status": "Educational analysis · draft for discussion",
+ "method": "STRIDE per element on a data-flow diagram, attack tree for the main threat, 5×5 likelihood/impact matrix",
+ "kinds": {
+  "entity": "External entity",
+  "process": "Process",
+  "store": "Data store"
+ },
+ "types": {
+  "prevent": "Prevent",
+  "detect": "Detect",
+  "respond": "Respond"
+ },
+ "sections": {
+  "meta": "Document information",
+  "summary": "Summary",
+  "context": "Context",
+  "scope": "Scope",
+  "inScope": "In scope",
+  "outScope": "Out of scope",
+  "model": "System model",
+  "components": "Components",
+  "flows": "Data flows",
+  "boundaries": "Trust boundaries",
+  "assets": "Assets",
+  "threats": "Threats (STRIDE per element)",
+  "tree": "Attack tree for the main threat",
+  "risk": "Risk before and after controls",
+  "mitigations": "Controls",
+  "residual": "Residual risk",
+  "attack": "Mapping to MITRE ATT&CK",
+  "takeaways": "Takeaways",
+  "glossary": "Appendix: glossary",
+  "claims": "Facts and claims"
+ },
+ "labels": {
+  "system": "System",
+  "method": "Method",
+  "status": "Status",
+  "date": "Source date",
+  "id": "Item",
+  "id_col": "ID",
+  "name": "Name",
+  "type": "Type",
+  "zone": "Boundary",
+  "desc": "Description",
+  "from": "From",
+  "to": "To",
+  "flow": "Flow",
+  "owner": "Owner",
+  "value": "Importance",
+  "why": "Why it matters",
+  "loss": "If lost",
+  "cat": "STRIDE",
+  "component": "Component",
+  "threat": "Threat",
+  "evidence": "Basis in the report",
+  "l": "L",
+  "i": "I",
+  "risk": "Risk",
+  "controls": "Controls",
+  "before": "Before",
+  "after": "After",
+  "note": "Note",
+  "covers": "Covers",
+  "limit": "Limitation",
+  "source": "Source",
+  "technique": "Technique",
+  "where": "Where it appears",
+  "gateOr": "OR",
+  "gateAnd": "AND",
+  "legal": "legal today",
+  "term": "Term",
+  "levels": {
+   "5": "Critical",
+   "4": "High",
+   "3": "Medium",
+   "2": "Low-medium",
+   "1": "Low"
+  },
+  "diagram": "Figure 1. Data-flow diagram with trust boundaries. Dashed red flows are concept-level attack paths; the purple flow is influence, not data."
+ },
+ "sources": {
+  "report": "In the report",
+  "ours": "Our proposal"
+ },
+ "title": "In orbit, an accident and an attack look the same",
+ "subtitle": "A defensive threat model of a simulated mid-size country's space architecture (a warning satellite in high orbit, a low-orbit constellation, ground stations and user terminals), following reporting that the major powers are arming for war in space",
+ "summary": "The report describes powers arming for conflict in space: satellites that grab and refuel other satellites, an interceptor in orbit, jamming from the ground, and a nuclear threat the Kremlin denies. Its answer is resilience: knowing what happens in orbit, putting bodyguard satellites next to important ones, and spreading services across many small satellites. The model builds a simulated mid-size country's space architecture with all of these defences and finds 14 threats across all six STRIDE categories. Four of them exist because of the defences themselves: a bodyguard controlled by someone else, a catalogue holding a stale position, a hostile approach presented as maintenance, and a backup that depends on a single commercial provider. In the attack tree for the main threat, paralysing the forces' picture and communications in a crisis, the proliferated constellation alone closes the orbital branch but not the strangling of communications from the ground. The smallest set that closes every path is two controls: the proliferated constellation, and an independent reserve for reconstitution that does not depend on one provider. The second does not appear in the report. What stays open is a nuclear detonation in orbit, which likelihood × impact rates low although it is the largest harm in the model, and the question of attribution, which leaves the decision on a response to politics.",
+ "defensiveNote": "Defensive only. Threats are described at concept level, as in a defender's design document. No weapon details, performance figures, frequencies or instructions. The country and the architecture are simulated, and every case ends with controls.",
+ "claimsNote": "This is news reporting that brings intelligence assessments, officials' statements and research. Several points are marked here as claims, not facts: that Russia intends to put a nuclear weapon in space (German media citing intelligence sources; the Kremlin denies it), that China's October test was an interceptor shot and that it succeeded (an assessment; details unclear), that Iran was helped by Russian and Chinese satellites (\"probably\", per the report), and that America jammed Iranian air defences from space (\"reports suggest\"). The model does not decide them. It asks what would be right to do if they are true.",
+ "facts": [
+  {
+   "k": "System",
+   "v": "A simulated mid-size country's space architecture: warning satellite, proliferated constellation, ground and terminals"
+  },
+  {
+   "k": "Trust boundaries",
+   "v": "6: adversary, high orbit, low orbit, ground, field, external providers"
+  },
+  {
+   "k": "Main threat",
+   "v": "Paralysing the forces' picture and communications in a crisis"
+  },
+  {
+   "k": "Source",
+   "v": "The Economist, December 12th 2026 (news, with intelligence assessments and denied claims)"
+  }
+ ],
+ "minute": [
+  "According to the report, America's space warriors had four shocks from China: a 2007 missile that destroyed a satellite and left a debris cloud; a 2022 grappling satellite that hauled away a dead spacecraft; a 2025 refuelling of that grappler; and in October, an interceptor satellite believed to have fired at a missile launched from northern China. It is unclear whether the intercept succeeded.",
+  "Others are arming too. America said in September it had deployed on-orbit space-control weapons, without details. Britain created a squadron to fight in space. France, Germany, India and Japan are developing bodyguard satellites. Russia, according to German media citing intelligence sources, is keen to put nuclear weapons in space; the Kremlin calls this propaganda.",
+  "Satellites guide precision weapons, detect missile launches, see troop movements through cloud and move data between commanders and units: they link the kill chain. America accounted for more than half of global launches this year and 86% of tonnage. About 11,000 of the 17,000-plus active satellites belong to Starlink, which with Starshield gave Ukraine hard-to-jam communications for its drones.",
+  "There are three targets: satellites, ground stations and the links between them. Weapons can fire from Earth or from orbit, with temporary or permanent effect. Most common are ground jammers, dazzling lasers and, for some countries, direct-ascent missiles. Co-orbital weapons are newer. The simplest attacks happen on the ground: Russia's 2022 invasion began with a cyberattack that disabled tens of thousands of Viasat modems.",
+  "The most extreme is a nuclear detonation. In 1962, Starfish Prime, a 1.4-megaton test about 400km above Johnston atoll, knocked out streetlights in Honolulu, 1,500km away, and over the following months about a third of the 24 satellites then in orbit were put out of action. A recent study estimates that a one-megaton blast 500km above the South Atlantic would disable 98% of low-Earth-orbit satellites within a week, and dead satellites could start a chain reaction of debris.",
+  "Because orbits are predictable, offence has the advantage, and big satellites in geostationary orbit are especially vulnerable. So the first priority is domain awareness. But tracking is mostly snapshots, and objects that manoeuvre between observations can be lost for weeks: Russia's Cosmos-2596, launched in September 2025, was found only five weeks later by a private firm. Good places to hide include equatorial low orbits, debris clutter and the Sun.",
+  "Satellites also dance around each other. In 2022 China's SJ-21 grappled a dead navigation satellite and towed it to a graveyard orbit; in July 2025 it met SJ-25 for refuelling, flanked by two American inspectors. Russia stalks rivals' satellites; Cosmos-2612 came worryingly close to Iceye-X36, an Earth-observation satellite that feeds Ukraine. For the model, the point is that an approach can be servicing or preparation for attack.",
+  "The main answer is resilience: moving missile warning from a few large geostationary satellites to many in low and medium orbit, a proliferated constellation. But the report warns of two perils: as constellations become resilient to conventional strikes, nuclear use becomes more tempting; and attacks on satellites no longer read as a prelude to nuclear war, especially when the attacker is hard to identify or the strike is masked as an accident."
+ ],
+ "scope": {
+  "in": [
+   "A simulated mid-size country's space architecture: a warning and communications satellite in high orbit, a bodyguard satellite, a proliferated constellation in low orbit",
+   "The ground segment: mission control and stations, command log, space domain awareness and the orbit catalogue, and user terminals in the field",
+   "External dependencies: a commercial satellite provider and another country's navigation signals",
+   "The defences the report proposes: domain awareness, bodyguards, proliferated constellations and manoeuvrability"
+  ],
+  "out": [
+   "Technical details of weapons, performance, frequencies or exploitation",
+   "Ruling on denied claims, such as the reported Russian nuclear intent",
+   "Strikes on ground targets from space, and the great powers' weapons policies",
+   "Real countries, militaries or companies as the modelled system"
+  ]
+ },
+ "boundaries": {
+  "ext": "Adversary",
+  "geo": "High orbit (GEO)",
+  "leo": "Low orbit (LEO)",
+  "partners": "External providers",
+  "ground": "Ground · mission control",
+  "users": "Field · users"
+ },
+ "nodes": {
+  "E1": {
+   "label": "Adversary",
+   "sub": "counter-space capabilities",
+   "desc": "A state with the kinds the report describes: ground jammers and lasers, direct-ascent missiles, approaching satellites and cyber units. It can act without admitting that it acted."
+  },
+  "P1": {
+   "label": "Warning satellite",
+   "sub": "large, high orbit",
+   "desc": "A large, expensive satellite in geostationary orbit that detects missile launches and relays communications. As the report says, big satellites there are especially vulnerable: few, and predictable."
+  },
+  "P3": {
+   "label": "Bodyguard satellite",
+   "sub": "next to the large one",
+   "desc": "The defence France, Germany, India and Japan are developing per the report: a satellite that watches what approaches the important one. To guard, it must manoeuvre, so it has its own command channel."
+  },
+  "P2": {
+   "label": "Proliferated constellation",
+   "sub": "many small satellites",
+   "desc": "The report's central defence: many small satellites in low orbit instead of a few large ones, so losing some does not stop the service. Part of its capacity comes from a commercial provider."
+  },
+  "E3": {
+   "label": "Navigation signals",
+   "sub": "another country's GPS",
+   "desc": "Timing and position signals from medium orbit. The modelled country uses them but does not operate them, and cannot fix them if they are jammed or spoofed."
+  },
+  "E2": {
+   "label": "Satellite provider",
+   "sub": "commercial constellation",
+   "desc": "A private company selling capacity from a large constellation, like Starlink. It provides a strong backup, and decides for itself where and how the service runs."
+  },
+  "P4": {
+   "label": "Mission control",
+   "sub": "and ground stations",
+   "desc": "Holds the wheel: sends commands, receives telemetry and warnings, decides on manoeuvres. Per the report, the simplest attacks on space services happen here, on the ground."
+  },
+  "D2": {
+   "label": "Command log",
+   "sub": "and telemetry",
+   "desc": "A record of every command sent and every telemetry frame received. It shows afterwards what happened to a satellite, and when."
+  },
+  "P5": {
+   "label": "Domain awareness",
+   "sub": "radars and commercial tracking",
+   "desc": "The report's first priority: knowing what every object in orbit is doing. Relies on radars and commercial firms, and mostly sees snapshots, not a continuous track."
+  },
+  "D1": {
+   "label": "Orbit catalogue",
+   "sub": "who is where",
+   "desc": "The list of tracked objects and their predicted orbits. Decisions to manoeuvre and approach warnings rest on it."
+  },
+  "P6": {
+   "label": "User terminals",
+   "sub": "forces, drones, timing",
+   "desc": "Receivers and modems in the field: unit and drone communications, navigation receivers, and timing for civilian systems. Every disruption is felt here."
+  }
+ },
+ "flows": {
+  "f1": "Jamming, dazzling, approach or interception (attack path)",
+  "f2": "Jamming and spoofing of communication and navigation signals (attack path)",
+  "f3": "Cyber intrusion into the ground network (attack path)",
+  "f4": "Commands",
+  "f5": "Telemetry and launch warnings",
+  "f6": "Commands to the constellation",
+  "f7": "Broadband communications",
+  "f8": "Commercial capacity and service",
+  "f9": "The provider's service decisions and policy (influence)",
+  "f10": "Timing and position signals",
+  "f11": "Observations",
+  "f12": "Orbital picture",
+  "f13": "Manoeuvre commands",
+  "f14": "Logging of every command"
+ },
+ "assets": {
+  "A1": {
+   "name": "Early warning of launches",
+   "owner": "Warning command",
+   "why": "Satellites detect missile launches. Without warning, whoever must intercept or take cover starts late.",
+   "loss": "A launch detected too late, or not at all."
+  },
+  "A2": {
+   "name": "Communications, navigation and timing for the forces",
+   "owner": "Forces in the field, and civilian users",
+   "why": "Units and drones depend on broadband links and navigation signals. The same timing signals serve financial transactions.",
+   "loss": "Cut-off units, or worse, units given a false position."
+  },
+  "A3": {
+   "name": "Control of the satellites",
+   "owner": "Mission control",
+   "why": "Whoever holds the command link decides where a satellite moves, what it sees and what it transmits.",
+   "loss": "A satellite that obeys someone else; for the bodyguard, a hostile satellite already next to the most valuable asset."
+  },
+  "A4": {
+   "name": "A trustworthy orbital picture",
+   "owner": "Domain awareness team",
+   "why": "To avoid surprise you need to know what every object is doing. The report makes this the first priority.",
+   "loss": "An approach found too late to respond, or a false alarm that drives escalation."
+  },
+  "A5": {
+   "name": "A usable low orbit",
+   "owner": "Everyone who uses space, including the adversary",
+   "why": "Tens of thousands of satellites and fragments share the same space. One strike can make it dangerous for all, for years.",
+   "loss": "Parts of the orbit that cannot be used, including by the constellation meant to protect."
+  }
+ },
+ "threats": {
+  "S1": {
+   "title": "Spoofed navigation signals mislead forces",
+   "desc": "A field receiver gets a signal that looks genuine, with false position or time. Unlike jamming, it does not know anything is wrong, and a drone or unit acts on bad data.",
+   "evidence": "Per the report, satellite navigation signals are jammed or spoofed near war zones."
+  },
+  "S2": {
+   "title": "A hostile approach presented as maintenance",
+   "desc": "A foreign satellite approaches ours and presents it as repair, refuelling or inspection. Domain awareness sees a manoeuvre, not an intent, and the decision to respond rests on the other side's story.",
+   "evidence": "The report notes that approaching a satellite can serve repairs and refuelling or offensive purposes, and calls space arguably the most ambiguous domain."
+  },
+  "T1": {
+   "title": "User-terminal firmware is wiped in a cyberattack",
+   "desc": "The attacker never touches a satellite. They enter the network that manages terminals and change or erase their software, and tens of thousands of devices stop at once.",
+   "evidence": "Per the report, Russia's 2022 invasion of Ukraine began with a cyberattack that disabled tens of thousands of Viasat modems."
+  },
+  "T2": {
+   "title": "The orbit catalogue holds a stale position",
+   "desc": "An adversary that manoeuvres between observations, or hides against the Sun or in debris, leaves a position in the catalogue that is no longer true. Commercial data also flows in, and if it is wrong, the error passes on unnoticed.",
+   "evidence": "Per the report, objects that manoeuvre between observations can be lost for weeks; Cosmos-2596 was found five weeks after launch.",
+   "claim": "The concern about wrong commercial data is our analysis, not a claim in the report"
+  },
+  "R1": {
+   "title": "A strike masked as an accident",
+   "desc": "The satellite stops working, and there is no way to prove it was not a fault or a fragment. The attacker denies it, and the victim cannot present evidence. Without attribution, the decision on whether and how to respond stalls.",
+   "evidence": "The report assesses that shooting satellites may prompt a weaker reaction, especially if the attacker is hard to identify or the strike is masked as an accident."
+  },
+  "I1": {
+   "title": "A foreign satellite shadows and records",
+   "desc": "An adversary's satellite approaches and stays nearby: imaging ours, learning its patterns, perhaps listening. This information is also preparation for an attack.",
+   "evidence": "Per the report, Russia's Cosmos-2612 came worryingly close to Iceye-X36 this year, and American generals say China and Russia rehearse dogfighting in space.",
+   "claim": "The rehearsals are American generals' description"
+  },
+  "D1": {
+   "title": "Prolonged jamming in the combat zone",
+   "desc": "Ground jammers flood the link frequencies in an area. The satellites are fine, the ground is fine, but in the field there is no link.",
+   "evidence": "Per the report, ground jammers are the most common weapon, and Starlink gave Ukraine hard-to-jam communications."
+  },
+  "D2": {
+   "title": "Interception or disabling of the large satellite",
+   "desc": "A missile from the ground, or a satellite that closed in over days, hits the warning satellite. Because it is single and predictable, offence has the advantage.",
+   "evidence": "Per the report, offence generally has the advantage in space because orbits are predictable, and big satellites in GEO are especially vulnerable.",
+   "claim": "China's October test is an assessment, and success is unknown"
+  },
+  "D3": {
+   "title": "A nuclear detonation in orbit",
+   "desc": "One blast in space disables, over weeks and months, every satellite that passes through the trapped radiation, of every country. A proliferated constellation does not help, because the damage is not aimed at a particular satellite.",
+   "evidence": "A study cited in the report estimates that a one-megaton blast would disable 98% of low-orbit satellites within a week.",
+   "claim": "Russian intent: German media citing intelligence sources. The Kremlin denies it"
+  },
+  "D4": {
+   "title": "A debris cascade after a physical strike",
+   "desc": "A strike on a satellite, by anyone, creates fragments that keep orbiting. They hit other satellites, including our constellation, and each hit creates more fragments.",
+   "evidence": "Per the report, some 24,000 fragments larger than 10cm are catalogued, and dead satellites could collide and start a chain reaction."
+  },
+  "D5": {
+   "title": "The whole backup sits with one commercial provider",
+   "desc": "Much of the proliferated constellation is capacity bought from a commercial provider. If the provider limits service in an area, changes terms or is hit itself, the backup disappears, and the country cannot compel it.",
+   "evidence": "Per the report, about 11,000 of the 17,000-plus active satellites belong to Starlink.",
+   "claim": "Our analysis. The report does not claim any provider acted this way"
+  },
+  "E1": {
+   "title": "A grappling satellite physically takes over a satellite",
+   "desc": "A satellite with an arm approaches, grabs ours and moves it. Without breaking into any channel, it gains full control of its position and can take it out of use.",
+   "evidence": "Per the report, in 2022 China's SJ-21 grappled a dead navigation satellite and towed it to a graveyard orbit."
+  },
+  "E2": {
+   "title": "Ground intrusion gives command of the whole constellation",
+   "desc": "An attacker inside the mission-control network can use the legitimate command channels. To the satellites, the command came from the right place.",
+   "evidence": "The report notes that the simplest attacks on space services happen on the ground, and cites the Viasat attack.",
+   "claim": "Taking over the command channel is our analysis, not an event the report describes"
+  },
+  "E3": {
+   "title": "The bodyguard is controlled by someone else",
+   "desc": "A bodyguard has what an attacker wants: permission to manoeuvre very close to the important satellite. Whoever takes its command channel gets a hostile satellite already in place, without raising suspicion.",
+   "evidence": "Per the report, France, Germany, India and Japan are developing bodyguard satellites. It does not detail how they are controlled.",
+   "claim": "Our analysis of the defence itself"
+  }
+ },
+ "resNotes": {
+  "S1": "Cross-checking with inertial navigation and a second time source exposes the deviation, so harm stops early. The spoofing itself continues.",
+  "S2": "Better tracking and an evidence log do not reveal intent, but shorten the time to detect an approach and leave a record that can be shown.",
+  "T1": "Segmentation and signed updates lower likelihood; an alternative path in the proliferated constellation lowers impact.",
+  "T2": "More sensors, including in space, and cross-checking sources shorten the gap, but tracking remains snapshots.",
+  "R1": "A signed evidence log and better tracking prove what happened and when. They do not prove who, so impact stays.",
+  "I1": "A bodyguard detects and blocks the line of sight, and manoeuvrability allows moving away. Recording remains possible.",
+  "D1": "Stays high. A proliferated constellation and alternative channels make jamming harder, but jammers are cheap and common, and cannot be prevented remotely.",
+  "D2": "Impact drops because warning also moves to many low-orbit satellites. The chance of an attack does not.",
+  "D3": "No control in the model lowers impact. And per the report, the more resilient constellations become to conventional strikes, the more tempting nuclear use becomes. A score of 5 hides the largest harm in the model.",
+  "D4": "Good tracking allows dodging some fragments, and norms against debris-creating tests reduce the amount. A cascade, once started, does not stop.",
+  "D5": "An independent reserve and reconstitution reduce the dependency. If the provider vanishes at once, impact stays high until the reserve is up.",
+  "E1": "A bodyguard and manoeuvring make it very hard to get to a grab. If the grab succeeds, the harm is full.",
+  "E2": "Authenticating every command and segmenting the network make it very hard. A command that passes all of these still executes.",
+  "E3": "A hard manoeuvre envelope and two approvers prevent a single command that brings it too close. Impact drops because even a hostile bodyguard cannot cross the envelope alone."
+ },
+ "tree": {
+  "root": "Paralyse the forces' picture and communications in a crisis",
+  "A": "Strangle communications from the ground, without touching a satellite",
+  "A1": "Cut the channels",
+  "A1a": "Jam and spoof communication and navigation signals in the area",
+  "A1b": "Intrude into the ground network or terminals",
+  "A2": "The forces have no alternative channel that holds",
+  "A2a": "No proliferated constellation that cannot be jammed entirely",
+  "A2b": "The backup depends on one provider that can be disabled or pressured",
+  "B": "Neutralise the important satellite from orbit",
+  "B1": "Get close without timely detection",
+  "B2": "Hit the satellite",
+  "B2a": "Intercept or strike with a projectile",
+  "B2b": "Grab and tow",
+  "B3": "Its function exists on no other satellite",
+  "insight": "What the tree shows. The proliferated constellation (M4) is the report's strongest defence, and on its own it closes the whole orbital branch: even if the large satellite is hit, its function exists elsewhere. But it does not close the strangling of communications from the ground, because much of it is a commercial provider's capacity. What closes the tree is M9, an independent reserve and reconstitution. It does not appear in the report. Resilience counts only when it is yours."
+ },
+ "mitigations": {
+  "M1": {
+   "name": "Domain awareness: more sensors, fewer gaps",
+   "owner": "Domain awareness team",
+   "desc": "Radars, telescopes, commercial firms and sensors in space, with a warning for every object that manoeuvres or approaches. The report makes this the first priority of American doctrine.",
+   "limit": "Still snapshots, not a continuous track. An object hiding against the Sun or in debris can vanish (T2). Sees a manoeuvre, not intent (S2)."
+  },
+  "M2": {
+   "name": "A bodyguard satellite for the important satellite",
+   "owner": "Mission control",
+   "desc": "A satellite next to the warning satellite that detects approaches up close, reports, and can obstruct a hostile satellite's view or path.",
+   "limit": "From outside it looks like any approaching satellite, so it may be read as a threat. Adds a command channel that can be taken over (E3)."
+  },
+  "M3": {
+   "name": "Manoeuvring and refuelling in orbit",
+   "owner": "Mission control",
+   "desc": "Fuel and the ability to manoeuvre without fear of running out, so a satellite can move away from what approaches. The report calls this the ideal of manoeuvre \"without regret\".",
+   "limit": "Every manoeuvre burns fuel, and refuelling is itself a proximity operation. Against a missile arriving in about ten minutes there is little time."
+  },
+  "M4": {
+   "name": "Spreading functions across a proliferated constellation",
+   "owner": "Architecture planners",
+   "desc": "Moving warning, tracking and communications from a few large satellites to many small ones in low and medium orbit, so losing some does not stop everything.",
+   "limit": "No help against a nuclear blast, and per the report it even increases the temptation (D3). Part of it depends on a commercial provider (D5)."
+  },
+  "M5": {
+   "name": "Authentication and encryption of the command channel",
+   "owner": "Mission control",
+   "desc": "Every command to a satellite is signed and verified on the satellite itself, so a forged or replayed command is not executed.",
+   "limit": "No help when the attacker is already inside mission control using the real keys (E2)."
+  },
+  "M6": {
+   "name": "Segmentation and hardening of the ground network and terminals",
+   "owner": "Ground segment security team",
+   "desc": "The control network is separated from other networks, terminal updates are signed, and there is a plan to restore wiped terminals.",
+   "limit": "Terminals come through a long supply chain, and some are run by an external provider the country does not control."
+  },
+  "M7": {
+   "name": "Alternative navigation and timing sources, cross-checked",
+   "owner": "Forces in the field",
+   "desc": "Inertial navigation, a ground time source and several satellite systems, with an alert when sources disagree, so spoofing is caught quickly.",
+   "limit": "Accuracy degrades over time without satellites. Does not restore a jammed link, only shows that something is wrong."
+  },
+  "M8": {
+   "name": "A signed evidence log of commands, telemetry and observations",
+   "owner": "Mission control and domain awareness team",
+   "desc": "Every command, telemetry frame and observation is recorded with a timestamp and signature, and stored so it cannot be altered. When a satellite is hit, there is a record of what approached and when.",
+   "limit": "Proves what happened and when, not who did it. The decision on a response remains political."
+  },
+  "M9": {
+   "name": "An independent reserve and reconstitution capacity",
+   "owner": "Architecture planners",
+   "desc": "Satellites ready on the ground, the ability to launch quickly, and contracts with more than one commercial provider, so the backup does not depend on one company's decision.",
+   "limit": "Expensive, and launching takes time. After a nuclear blast, trapped radiation also harms new satellites for months."
+  },
+  "M10": {
+   "name": "Treaties and norms against nuclear use and debris-creating tests",
+   "owner": "Foreign and defence ministries",
+   "desc": "The Outer Space Treaty and the Partial Test-Ban Treaty, which the report mentions, and a commitment not to conduct debris-creating tests.",
+   "limit": "No enforcement mechanism. A state that denies intent, as in the Russian case per the report, is not stopped by a treaty."
+  },
+  "M11": {
+   "name": "A manoeuvre envelope and two approvers for the bodyguard",
+   "owner": "Mission control",
+   "desc": "The satellite itself refuses a command that brings it closer than a set distance to the important satellite, and a proximity command requires two authorised operators.",
+   "limit": "Slows a real response. An envelope set too wide weakens the guarding."
+  }
+ },
+ "ruleTitle": "Sample detection rule (M1, M8)",
+ "ruleIntro": "A check that runs every few hours on the orbit catalogue and flags an undeclared approach, or an object not seen for a long time. SQL-style pseudocode, for illustration only.",
+ "ruleNote": "The rule does not guess intent. It flags three things worth a human look: an approach inside the keep-out range, a manoeuvre or disappearance, and no advance notice. Every alert is kept in the evidence log.",
+ "ruleNotes": [
+  {
+   "line": 8,
+   "text": "Only approaches predicted in the next 72 hours: enough time to manoeuvre, because an object in orbit closes in over days, not minutes."
+  },
+  {
+   "line": 9,
+   "text": "Each of our satellites has its own keep-out range; the large warning satellite's is wider."
+  },
+  {
+   "line": 10,
+   "text": "An object that manoeuvred since its last fix: its catalogue position is no longer reliable (T2)."
+  },
+  {
+   "line": 11,
+   "text": "Or an object not seen for a day. This catches whoever hides against the Sun or in debris."
+  },
+  {
+   "line": 12,
+   "text": "Pre-declared operations, such as servicing and refuelling, are excluded. What remains is an unexplained approach (S2)."
+  }
+ ],
+ "residual": "Even with all eleven controls, three things remain. First, a nuclear detonation in orbit (D3): impact stays maximal and no control in the model lowers it. It is a risk a country accepts, or tries to reduce through diplomacy. Second, jamming (D1) stays high, because jammers are cheap and common. Third, attribution: an evidence log proves what happened to a satellite, not who did it, so the decision on a response stays with the political level.",
+ "attack": {
+  "intro": "MITRE ATT&CK fits only the part of this system that sits on the ground and talks over networks: mission control, command channels and terminals. That part has four techniques, some from the industrial control systems (ICS) matrix, because a satellite receiving a command resembles a controller receiving one.",
+  "T0855": "A command reaching a satellite or the bodyguard from someone who should not send it, through the legitimate channel.",
+  "T1133": "Entering the mission-control network through remote-access services the organisation itself runs.",
+  "T1495": "Changing or erasing terminals' base software until they stop working, as in the Viasat attack.",
+  "T1498": "Analogy only: jamming is not a network attack, but the outcome, an unavailable service, is similar.",
+  "caveat": "Ten of the fourteen threats remain unmapped, and that is the finding: most are physical or orbital, such as approach, grabbing, interception, debris and nuclear. For these there is a dedicated framework, SPARTA, which describes techniques against satellites, ground stations and the links between them."
+ },
+ "takeaways": [
+  {
+   "kind": "Technology",
+   "title": "Resilience counts only when it is yours",
+   "text": "A proliferated constellation closes the orbital branch of the tree, but not the strangling of communications from the ground. What closes it is an independent reserve that does not depend on one provider's decision.",
+   "example": "A company that moved to the cloud in two regions, but with the same provider: an outage at the provider takes down both."
+  },
+  {
+   "kind": "Professional",
+   "title": "A product hides the tail",
+   "text": "A nuclear detonation in orbit scores 1×5=5, low-medium, yet it is the largest harm in the model. A risk matrix needs a separate note for every maximum-impact threat.",
+   "example": "Home insurance: a fire is rare, but it is why people buy insurance, not a dripping tap."
+  },
+  {
+   "kind": "Human",
+   "title": "Without attribution there is no decision",
+   "text": "When an attack looks like an accident, the problem is not technical but what to answer, and to whom. An evidence log does not say who, but it ends the argument about what happened.",
+   "example": "A hit-and-run: the dashcam does not identify the driver, but it proves there was a collision and when."
+  },
+  {
+   "kind": "Professional",
+   "title": "A defence is a new component",
+   "text": "Bodyguard, catalogue and proliferated constellation are defences, and each adds surface: a command channel, data that goes stale, dependence on a provider. Four of the 14 threats exist because of them.",
+   "example": "A smart security camera guards the door, and also opens a new connection into the home network."
+  }
+ ],
+ "frontier": [
+  {
+   "name": "Scroll-driven animations",
+   "what": "The debris cascade in \"The story in a minute\" advances with scrolling, not a clock: each stage owns a slice of the figure's view timeline, so the reader controls the pace. The progress bar at the top of the case is a scroll timeline on the page. No JavaScript; unsupported browsers play the cascade once on a timer."
+  },
+  {
+   "name": "CSS Typed Object Model",
+   "what": "Every number the engine writes to the page, such as a data bar's width, a fragment's position in the cascade or a popover's position, goes through attributeStyleMap as a typed value (CSS.percent, CSS.px), not a string. A wrong unit throws instead of silently vanishing. Older browsers get a string."
+  },
+  {
+   "name": "WCAG 3, September 2026 draft",
+   "what": "Two requirements from the draft are implemented as automated checks. \"Abbreviations explained\": the build fails if a Latin abbreviation such as GEO or SDA appears without a glossary term or an expansion in parentheses. \"Focus indicator\": a 3-pixel focus outline, with a check that measures its contrast against the background at 3:1 or more."
+  }
+ ],
+ "source": "Based on reporting in The Economist, December 12th 2026 (\"The final frontier of war\", International, pp. 54–56). The country, architecture and characters are fictional. Ratings, controls and conclusions are our educational analysis.",
+ "glossary": {
+  "threat-model": "A document describing a system, what can go wrong in it and the controls. Done before launch or after a big change, to fix problems while it is still cheap.",
+  "attribution": "Determining who is behind an attack. In space it is especially hard: a fault, a debris strike and a deliberate hit can look alike from outside. Without attribution, deciding on a response is hard.",
+  "leo": "Orbit at about 160 to 2,000km. A satellite there circles the Earth roughly every 90 minutes at about 7.8km per second. Starlink and most satellites are there.",
+  "meo": "Orbits between low and geostationary, about 2,000 to 35,786km. Navigation satellites such as GPS are there.",
+  "geo": "Orbit about 36,000km above the equator. A satellite there circles once a day, so it appears fixed over one point. Used for broadcasting, communications and launch warning. Satellites there are large and few.",
+  "gps": "A constellation in medium orbit sending precise timing signals. A receiver compares them to compute position. The same timing signals serve communications networks and financial transactions.",
+  "jamming": "Transmitting strong noise on a link's frequency so the receiver cannot hear the real signal. The effect is temporary. The most common kind of attack on space services.",
+  "spoofing": "Transmitting a signal that looks genuine but carries false information, such as a wrong position or time. More dangerous than jamming, because the receiver does not know something is wrong.",
+  "asat": "Any means intended to damage a satellite. The report mentions direct-ascent missiles that reach low orbit in about ten minutes. Such a hit creates a debris cloud.",
+  "co-orbital": "A satellite placed in orbit that approaches a target to hit it with a projectile, grab it or disable it another way. The approach takes days, so it can be seen, if tracked.",
+  "grappler": "A satellite with an arm or mechanism able to grab another satellite and move it. Useful for debris removal and servicing, and able to take someone else's satellite out of its orbit.",
+  "interceptor": "A satellite designed to hit a ballistic missile early in flight. The same technology can hit satellites, so it is dual-use.",
+  "bodyguard": "A satellite that stays next to an important one, watches what approaches, reports and perhaps obstructs. From outside it looks like any approaching satellite.",
+  "nuclear-in-orbit": "A nuclear blast in space hits no single target. Radiation trapped in the magnetic field disables, over months, every satellite passing through it, of every country. The 1967 Outer Space Treaty bans placing such weapons in space.",
+  "kessler": "A chain reaction: a collision creates fragments, fragments hit more satellites, and each hit creates more fragments, until parts of the orbit are too dangerous to use for years.",
+  "sda": "Knowing what every object in orbit is doing: where it is, whether it manoeuvred, what it is approaching. Built from radars, telescopes and commercial trackers, mostly from snapshots.",
+  "rpo": "Any operation in which a satellite approaches another: servicing, refuelling, imaging or attack. From outside they are hard to tell apart, a main source of ambiguity in space.",
+  "proliferated": "Many small satellites instead of a few large ones, so losing some does not stop the service. Starlink is the familiar example.",
+  "ground-segment": "Everything on the ground that operates the satellites: control centres, antennas, networks and user terminals. Usually the easiest point to attack, because it does not require reaching space.",
+  "telemetry": "Data a satellite sends about itself: battery, temperature, attitude, whether a command was executed.",
+  "graveyard-orbit": "An orbit slightly above geostationary, where satellites are moved at end of life. A satellite towed there is effectively out of use.",
+  "shijian": "A Chinese experimental satellite series. Per the report, SJ-21 grappled and towed a dead navigation satellite and, with SJ-25, refuelled in orbit.",
+  "dual-use": "A capability that serves defence or service, and also attack. Most new space capabilities are like this: grappler, refueller, bodyguard, interceptor.",
+  "reconstitution": "The ability to replace lost satellites quickly: a ready reserve and rapid launch. Resilience that does not rely only on what is already up.",
+  "escalation": "One side's step triggers a harsher response from the other, and so on. In space, an ambiguous step such as an approach may be read as an attack.",
+  "uplink": "The link through which mission control sends commands to a satellite. Whoever controls it controls the satellite.",
+  "evidence-log": "A signed, preserved record of every command, telemetry frame and observation that cannot be altered afterwards. It proves what happened and when, if not who.",
+  "mitre-attack": "An open catalogue of attacker techniques, each with an ID, for enterprise networks and for industrial control systems (ICS). Physical techniques in orbit are not in it.",
+  "sparta": "An ATT&CK-style framework developed for space, describing techniques against satellites, ground stations and the links between them.",
+  "css": "The language that sets how a web page looks: colours, sizes, layout and animation.",
+  "wcag": "The international web accessibility standard. Version 3 is a draft, written as testable outcomes such as \"abbreviations explained\" and \"focus indicator large enough\".",
+  "sql": "A language for querying databases. Here it is used only to illustrate a rule.",
+  "dfd": "Data-flow diagram: external entities, processes, data stores and flows, with trust boundaries.",
+  "stride": "Microsoft's six threat categories: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.",
+  "attack-tree": "A diagram with the attacker's goal at the root and the ways to reach it below. OR: any child suffices. AND: all children are needed.",
+  "risk-matrix": "Likelihood against impact, each 1-5. The product sets priority. The scores are estimates, not measurements.",
+  "residual-risk": "The risk that remains after all proposed controls work, and who accepts it.",
+  "trust-boundary": "A line where data or control passes between parties with different levels of trust. Most threats sit on these lines."
+ }
+}

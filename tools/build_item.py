@@ -71,8 +71,12 @@ def validate(it):
             who((p.get("voice") or {}).get("who"), f"minute[{i}].voice")
             scs = p.get("scene") or []
             for sc in (scs if isinstance(scs, list) else [scs]):
-                if sc.get("type") not in ("route", "stats", "timeline", "versus", "chat"):
+                if sc.get("type") not in ("route", "stats", "timeline", "versus", "chat", "cascade"):
                     errs.append(f"minute[{i}] unknown scene type {sc.get('type')}")
+                if sc.get("type") == "cascade":
+                    st = sc.get("stages") or []
+                    if not 3 <= len(st) <= 6 or not all(x.get("label") for x in st):
+                        errs.append(f"minute[{i}] cascade needs 3-6 stages, each with a label")
                 for msg in sc.get("msgs", []): who(msg.get("who"), f"minute[{i}].chat")
     for a in it["assets"]["items"]: who(a.get("who"), f"asset {a['id']}")
     ids = nodes | {f["id"] for f in it["dfd"]["flows"]} | {"zone:" + b["id"] for b in it["dfd"]["boundaries"]}
@@ -86,6 +90,69 @@ def validate(it):
             if not 1 <= note["line"] <= n: errs.append(f"rule note line {note['line']} outside 1..{n}")
         long = [i + 1 for i, l in enumerate(rule["code"].split("\n")) if len(l) > 66]
         if long: errs.append(f"rule code lines too long (>66 chars, cut at 1280): {long}")
+    errs += validate_v22(it)
+    return errs
+
+
+# Abbreviations the engine itself explains (base glossary, STRIDE strip, ATT&CK section).
+ENGINE_ABBR = {"STRIDE", "MITRE", "ATT&CK", "DFD"}
+# Keys whose values are ids, code, URLs or English source text, not reader-facing Hebrew prose.
+SKIP_KEYS = {"id", "node", "from", "to", "cat", "kind", "zone", "mits", "threats", "add", "focus", "layouts", "href", "preview",
+             "url", "code", "en", "issue", "date", "type", "tone", "icon", "tag", "seed", "gate", "color", "initials", "side", "who",
+             "source", "a11y", "ext"}
+ABBR_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*[A-Z](?:&[A-Z]+)?)(?![A-Za-z])")
+
+
+def prose(x, key=None):
+    if key in SKIP_KEYS:
+        return
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            if key == "attack" and k == "items":   # technique names are official English titles
+                for a in v:
+                    yield a.get("where", "")
+                continue
+            if key == "quote" and k == "text":     # the one English quote
+                continue
+            yield from prose(v, k)
+    elif isinstance(x, list):
+        for v in x:
+            yield from prose(v, key)
+
+
+def validate_v22(it):
+    """v2.2 rules. Apply to cases from the 2026-12-12 issue on; older cases keep building unchanged."""
+    errs = []
+    f = it.get("frontier")
+    if f is not None:
+        for k, x in enumerate(f if isinstance(f, list) else [f]):
+            for fld in ("name", "source", "what", "question"):   # optional: url, sourceShort (Hebrew source line for the docs)
+                if not x.get(fld): errs.append(f"frontier[{k}] needs {fld}")
+            if x.get("url") and not x["url"].startswith("https://"): errs.append(f"frontier[{k}] url must be https")
+    if it.get("issue", "") < "2026-12-12":
+        return errs
+    # three-part takeaways: title, two lines, a real-life example
+    for k, t in enumerate(it["takeaways"]):
+        for fld in ("kind", "title", "text", "example"):
+            if not t.get(fld): errs.append(f"takeaways[{k}] needs {fld} (title + two lines + example)")
+    # WCAG 3 working draft, 2.2.3 Clear language: "Abbreviations explained".
+    # Every Latin abbreviation in reader-facing text must be explained by a glossary entry (term or en) or by the engine.
+    # Proper names that only look like abbreviations are declared in a11y.names, so the exception is visible and reviewed.
+    known = set(ENGINE_ABBR) | set((it.get("a11y") or {}).get("names", []))
+    for g in it["glossary"].values():
+        known |= set(ABBR_RE.findall(g.get("term", "") + " " + g.get("en", "")))
+    texts = list(prose(it))
+    # an expansion in place also counts: Hebrew words followed by the abbreviation in parentheses, e.g. "בקרים (PLC)"
+    for txt in texts:
+        known |= set(re.findall(r"[\u0590-\u05FF][^()]{2,}\(([A-Z][A-Z0-9]*[A-Z])\)", txt))
+    missing = {}
+    for txt in texts:
+        for a in ABBR_RE.findall(re.sub(r"\[\[[a-z0-9\-]+\|?", "", txt)):
+            if a not in known: missing.setdefault(a, txt[:40])
+    for a, ctx in sorted(missing.items()):
+        errs.append(f'abbreviation "{a}" is not explained (WCAG 3 WD 2.2.3): add a glossary term, or a11y.names if it is a name. Context: {ctx}')
     return errs
 
 

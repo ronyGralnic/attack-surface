@@ -211,6 +211,13 @@ def model(it, en, lang):
     # 4 methodology
     B.append(H2(3))
     B.append(("olist", X["steps"]))
+    fr = it.get("frontier")
+    if fr:   # v2.2: Tech Radar items implemented in this case (the page shows them in the "NEW" box)
+        frl = fr if isinstance(fr, list) else [fr]
+        enl = en.get("frontier") or [] if not he else []
+        B.append(("h3", "מה חדש כאן" if he else "What is new in this case"))
+        B.append(("bullets", [(f"**{R(x['name'])}.** {R(x['what'])} מקור: {x.get('sourceShort') or x['source']}." if he else
+                               f"**{enl[k]['name']}.** {enl[k]['what']} (Source: {x['source']})") for k, x in enumerate(frl)]))
     B.append(("h3", X["scaleL"]))
     B.append(("table", [X["score"], X["meaning"]], [[str(i + 1), x] for i, x in enumerate(X["L"])], {"w": [2, 15]}))
     B.append(("h3", X["scaleI"]))
@@ -317,7 +324,11 @@ def model(it, en, lang):
     # 13 takeaways
     B.append(H2(12))
     tks = it["takeaways"] if he else en["takeaways"]
-    B.append(("bullets", [f"**{t['kind']}.** {R(t['text'])}" for t in tks]))
+    def tk(t):
+        head = t["kind"] + (" · " + R(t["title"]) if t.get("title") else "")
+        ex = (" " + ("מהחיים: " if he else "In practice: ") + R(t["example"])) if t.get("example") else ""
+        return f"**{head}.** {R(t['text'])}{ex}"
+    B.append(("bullets", [tk(t) for t in tks]))
     # appendices
     B.append(("h2", X["appx"]))
     B.append(("table", [L["term"], L["desc"]],

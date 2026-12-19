@@ -708,3 +708,73 @@ svg.dfd .zone.fresh rect{animation:flicker 1s ease both}
 @media (prefers-reduced-motion:reduce){.s6 .ico *{animation:none!important}}
 .sec{padding-block:clamp(30px,5vw,56px)}
 .kicker:not([dir="ltr"]){letter-spacing:0;font-family:var(--font-sans);text-transform:none;font-weight:700}
+
+/* =========================================================================
+   v2.2 (2026-12) · Tech Radar items in the engine
+   ========================================================================= */
+/* WCAG 3 WD (2.3.1 focus appearance): a thicker indicator than the kit's 2px, in the signal colour.
+   --focus vs --bg: light #0b6b46/#ebe5d6, dark #2ee6a0/#05070a, both above 3:1 (check.py measures it). */
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+svg.dfd .node:focus-visible{outline:none}
+
+/* case progress: a scroll-driven animation on the root scroller (Baseline 2026), no JS */
+.case-prog{display:none}
+@supports (animation-timeline: scroll()){
+  .case-prog{display:block;position:fixed;top:0;left:0;right:0;height:3px;z-index:70;pointer-events:none;
+    background:linear-gradient(270deg,var(--accent),color-mix(in srgb,var(--accent) 40%,var(--boundary)));
+    box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent);
+    transform-origin:100% 50%;transform:scaleX(0);animation:case-prog linear both;animation-timeline:scroll(root block)}
+}
+@keyframes case-prog{to{transform:scaleX(1)}}
+
+/* "what's new here" HUD box */
+.wrap.fr-box{padding-block:4px 18px;max-width:var(--wide)}
+.fr{padding:16px 18px;border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.fr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fr-tag{font:700 .7rem/1 var(--font-mono);letter-spacing:.2em;color:var(--accent-ink);background:var(--amber);padding:5px 8px;border-radius:3px}
+.fr-t{font-size:1.2rem;margin:0}
+.fr-head .lat{margin-inline-start:auto;font-size:.66rem;color:var(--ink-2)}
+.fr-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.fr-list{grid-template-columns:minmax(0,1fr)}}
+.fr-i{border:1px dashed var(--line-strong);border-radius:4px;padding:12px;background:color-mix(in srgb,var(--amber) 4%,var(--surface))}
+.fr-i h3{font-size:.98rem;margin:0 0 6px;color:var(--amber)}
+.fr-i p{margin:0 0 6px;font-size:.88rem;line-height:1.55}
+.fr-q b{color:var(--accent)}
+.fr-src{font-size:.76rem!important;color:var(--ink-2)}
+.fr-src a{color:var(--ink-2);overflow-wrap:anywhere}
+
+/* three-part takeaways */
+.take .tk-t{font-size:1.08rem;margin:0 0 4px}
+.take .tk-ex{margin-top:8px!important;font-size:.9rem!important;color:var(--ink-2);border-inline-start:3px solid var(--amber);padding-inline-start:10px}
+.take .tk-ex b{color:var(--amber)}
+
+/* cascade scene: debris chain reaction */
+.scene.cascade{view-timeline:--casc block}
+.casc-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:520px){.casc-wrap{grid-template-columns:minmax(0,1fr)}}
+.casc{position:relative;aspect-ratio:1/1;max-width:240px;width:100%;margin-inline:auto;direction:ltr}
+.casc-earth{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--i) 70%,var(--surface)),color-mix(in srgb,var(--i) 25%,var(--bg)));
+  box-shadow:0 0 22px color-mix(in srgb,var(--i) 35%,transparent)}
+.casc-orbit{position:absolute;inset:5%;border-radius:50%;border:1px dashed var(--line-strong)}
+.casc-g{position:absolute;inset:0;opacity:1}
+.casc-d{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--boundary);box-shadow:0 0 6px var(--boundary)}
+.casc-d.hit{width:12px;height:12px;margin:-6px 0 0 -6px;background:none;border:2px solid var(--amber);box-shadow:0 0 10px var(--amber)}
+.casc-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.84rem;line-height:1.4}
+.casc-s{display:flex;gap:8px;align-items:flex-start}
+.casc-s .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 .7rem var(--font-mono);border:1.5px solid var(--boundary);color:var(--boundary)}
+.casc-s:first-child .n{border-color:var(--amber);color:var(--amber)}
+.casc-note{margin:10px 0 0}
+/* driven by scroll where supported: each stage owns a slice of the figure's view timeline */
+@supports (animation-timeline: view()){
+  .scene.cascade[data-drive="scroll"] .casc-g,.scene.cascade[data-drive="scroll"] .casc-s{
+    animation:casc-in linear both;animation-timeline:--casc;
+    animation-range:cover calc(14% + var(--si) * 8%) cover calc(24% + var(--si) * 8%)}
+}
+.scene.cascade[data-drive="time"] .casc-g,.scene.cascade[data-drive="time"] .casc-s{opacity:0}
+.in.scene.cascade[data-drive="time"] .casc-g,.in.scene.cascade[data-drive="time"] .casc-s{animation:casc-in .5s ease-out both;animation-delay:calc(var(--si) * .7s)}
+@keyframes casc-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.casc-s{transform-origin:right center}
+.reduce .casc-g,.reduce .casc-s{animation:none!important;opacity:1!important}
+@media (prefers-reduced-motion:reduce){.casc-g,.casc-s{animation:none!important;opacity:1!important}}
+/* v2.2: up to 14-16 threat columns still fit at 390 without inner scrolling */
+@media (max-width:600px){.cov{border-spacing:2px}.cov th{padding:2px 1px}.cov thead th .sb{min-width:0;padding-inline:2px;font-size:.56rem}.cov td{width:16px;height:16px}.cov-wrap{padding:8px}}
